@@ -1081,7 +1081,10 @@ class NFA(fa.FA):
             )
         )
 
-        new_transitions: Dict[NFAStateT, Dict[str, Set[NFAStateT]]] = {}
+        # The initial state may have no outgoing transitions
+        new_transitions: Dict[NFAStateT, Dict[str, Set[NFAStateT]]] = {
+            new_initial_state: {}
+        }
 
         # Start reading the prefix
         for q_a, q_b in product(self_reachable_states, other_reachable_states):

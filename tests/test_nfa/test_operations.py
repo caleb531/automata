@@ -358,6 +358,13 @@ class TestNFAOperations(NFATestCase):
 
         self.assertEqual(quotient_nfa_4, reference_nfa_4)
 
+        # No common first symbol, so the quotient is the empty language
+        nfa_9 = NFA.from_regex("b", input_symbols={"a", "b"})
+        nfa_10 = NFA.from_regex("a", input_symbols={"a", "b"})
+
+        quotient_dfa_5 = DFA.from_nfa(nfa_9.left_quotient(nfa_10))
+        self.assertTrue(quotient_dfa_5.isempty())
+
         with self.assertRaises(TypeError):
             self.nfa.left_quotient(self.dfa)
 
