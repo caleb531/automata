@@ -1890,7 +1890,7 @@ class DFA(fa.FA):
                 while candidate >= 0 and char != substring[candidate]:
                     candidate = kmp_table[candidate]
             candidate += 1
-        kmp_table.append(candidate)
+        kmp_table.append(candidate if substring else -1)
 
         limit = len(substring) + 1 if must_be_suffix else len(substring)
         for i in range(limit):
