@@ -60,6 +60,19 @@ class TestDFAPatternConstructors(DFATestCase):
                 break
             self.assertTrue(word.endswith("nano"))
 
+    def test_contains_empty_suffix(self) -> None:
+        """Every string should end with the empty suffix"""
+        input_symbols = {"a", "b"}
+
+        self.assertEqual(
+            DFA.from_suffix(input_symbols, ""),
+            DFA.universal_language(input_symbols),
+        )
+        self.assertEqual(
+            DFA.from_suffix(input_symbols, "", contains=False),
+            DFA.empty_language(input_symbols),
+        )
+
     @parameterized.expand((True, False))
     def test_contains_substring(self, as_partial: bool) -> None:
         """Should compute the minimal DFA accepting strings with the given substring"""
