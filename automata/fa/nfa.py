@@ -337,9 +337,11 @@ class NFA(fa.FA):
 
         # Set up the final input symbols
         if input_symbols is None:
-            # If no input_symbols provided, collect all non-reserved chars from regex
+            # If no input_symbols provided, collect all non-reserved chars from regex,
+            # skipping escapes, character classes and quantifiers (handled above)
+            literal_chars = re.sub(r"\\.|\[[^\]]*\]|\{-?\d*(?:,-?\d*)?\}", "", regex)
             input_symbols_set = set()
-            for char in regex:
+            for char in literal_chars:
                 if char not in RESERVED_CHARACTERS:
                     input_symbols_set.add(char)
 
