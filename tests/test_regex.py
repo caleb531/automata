@@ -52,6 +52,15 @@ class TestRegex(unittest.TestCase):
         nfa = NFA.from_regex("(µ🔥|🔥✨?)*")
         self.assertEqual(nfa.input_symbols, {"µ", "🔥", "✨"})
 
+    def test_input_symbols_skip_regex_syntax(self) -> None:
+        """Should not add quantifier, escape or range syntax to the input symbols."""
+        self.assertEqual(NFA.from_regex("a{2,3}").input_symbols, {"a"})
+        self.assertEqual(NFA.from_regex("[a-c]").input_symbols, {"a", "b", "c"})
+        self.assertEqual(NFA.from_regex("a\\*").input_symbols, {"a", "*"})
+        self.assertFalse(NFA.from_regex("a.{2}").accepts_input("a22"))
+        self.assertTrue(re.isequal("a{2}", "aa"))
+        self.assertTrue(re.issubset("a{2}", "a*"))
+
     def test_isequal(self) -> None:
         """Should correctly check equivalence of two regular expressions"""
 
