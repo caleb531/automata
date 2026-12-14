@@ -1,5 +1,9 @@
 """Tests validating core language properties of DFAs."""
 
+from typing import Union
+
+from parameterized import parameterized
+
 import automata.base.exceptions as exceptions
 from automata.fa.dfa import DFA
 from tests.test_dfa.base import DFATestCase
@@ -104,6 +108,24 @@ class TestDFALanguageProperties(DFATestCase):
         self.assertEqual(at_most_one_symbol.maximum_word_length(), 1)
         with self.assertRaises(exceptions.EmptyLanguageException):
             empty.maximum_word_length()
+
+    @parameterized.expand(
+        (
+            ("isempty", False),
+            ("isfinite", True),
+            ("cardinality", 2),
+            ("minimum_word_length", 1),
+            ("maximum_word_length", 2),
+        )
+    )
+    def test_cached_method_on_temporary_dfa(
+        self, method_name: str, expected: Union[bool, int]
+    ) -> None:
+        """Should run a cached method on a DFA that nothing else refers to"""
+        dfa1 = DFA.from_finite_language({"a", "b"}, {"a", "ab", "ba"})
+        dfa2 = DFA.from_finite_language({"a", "b"}, {"a", "ab", "bb"})
+        # Same as calling (dfa1 & dfa2).isempty() directly
+        self.assertEqual(getattr(dfa1 & dfa2, method_name)(), expected)
 
     def test_empty_language(self) -> None:
         dfa = DFA.empty_language({"0"})

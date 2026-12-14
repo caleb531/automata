@@ -23,14 +23,17 @@ from typing import (
 )
 
 import networkx as nx
-from cached_method import cached_method
 from frozendict import frozendict
 from typing_extensions import Self, TypeAlias
 
 import automata.base.exceptions as exceptions
 import automata.fa.dfa as dfa
 import automata.fa.fa as fa
-from automata.base.utils import _missing_animation_imports, get_reachable_nodes
+from automata.base.utils import (
+    _missing_animation_imports,
+    cached_method,
+    get_reachable_nodes,
+)
 from automata.regex.parser import (
     DIGIT_CHARS,
     NON_DIGIT_CHARS,
