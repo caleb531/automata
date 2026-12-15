@@ -7,6 +7,7 @@ import pathlib
 import random
 import uuid
 from collections import defaultdict, deque
+from functools import wraps
 from importlib.util import find_spec
 from itertools import count, tee, zip_longest
 from typing import (
@@ -252,3 +253,27 @@ def get_reachable_nodes(
             work_deque.append(neighbor)
 
     return seen
+
+
+SelfT = TypeVar("SelfT")
+ReturnT = TypeVar("ReturnT")
+
+
+def cached_method(method: Callable[[SelfT], ReturnT]) -> Callable[[SelfT], ReturnT]:
+    """
+    Cache the result of a method that takes no arguments besides self.
+
+    The result is stored in the instance's __dict__, so each instance has its
+    own cache, and clearing __dict__ resets it. The wrapper is a plain method,
+    so the instance stays alive while it runs, even when nothing else refers
+    to it, as in (dfa1 & dfa2).isempty().
+    """
+
+    @wraps(method)
+    def wrapper(self: SelfT) -> ReturnT:
+        cache = self.__dict__.setdefault("_method_cache", {})
+        if method not in cache:
+            cache[method] = method(self)
+        return cache[method]
+
+    return wrapper

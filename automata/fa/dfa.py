@@ -26,7 +26,6 @@ from typing import (
 )
 
 import networkx as nx
-from cached_method import cached_method
 from typing_extensions import Self, TypeAlias
 
 import automata.base.exceptions as exceptions
@@ -35,6 +34,7 @@ import automata.fa.nfa as nfa
 from automata.base.utils import (
     PartitionRefinement,
     _missing_animation_imports,
+    cached_method,
     get_reachable_nodes,
     get_renaming_function,
     pairwise,

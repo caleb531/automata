@@ -24,7 +24,6 @@ dependencies = [
     "networkx>=3.4.2,<4",
     "frozendict>=2.4.6,<3",
     "typing-extensions>=4.14.0,<5",
-    "cached_method>=0.1.0,<1",
 ]
 
 classifiers = [
@@ -91,7 +90,6 @@ exclude = ["build"]
 
 [tool.ty.analysis]
 allowed-unresolved-imports = [
-    "cached_method",
     "coloraide",
     "manim",
     "pygraphviz",
