@@ -112,6 +112,23 @@ class TestDFAPatternConstructors(DFATestCase):
                 break
             self.assertIn("nano", word)
 
+    @parameterized.expand((True, False))
+    def test_substrings_with_empty_suffix(self, contains: bool) -> None:
+        """A partial match of another suffix must not hide the empty suffix."""
+        input_symbols = {"a", "b"}
+        dfa = DFA.from_substrings(
+            input_symbols, {"", "ab"}, must_be_suffix=True, contains=contains
+        )
+
+        self.assertEqual(dfa.accepts_input("a"), contains)
+        self.assertEqual(dfa.accepts_input("aba"), contains)
+        self.assertEqual(
+            dfa,
+            DFA.universal_language(input_symbols)
+            if contains
+            else DFA.empty_language(input_symbols),
+        )
+
     def test_contains_substrings(self) -> None:
         """Should compute the minimal DFA recognizing strings containing the given
         substring"""

@@ -1927,7 +1927,8 @@ class DFA(fa.FA):
         given substrings. The implementation is based on the Aho-Corasick
         string-searching algorithm. If `contains` is set to `False`, then the
         complement is constructed instead. If `must_be_suffix` is set to `True`,
-        then the each substring must be a suffix instead.
+        then at least one of the substrings must be a suffix instead.
+        The empty string is a suffix of every word, including itself.
 
         Parameters
         ----------
@@ -1945,6 +1946,11 @@ class DFA(fa.FA):
         Self
             The DFA accepting the desired language.
         """
+
+        if "" in substrings:
+            if contains:
+                return cls.universal_language(input_symbols)
+            return cls.empty_language(input_symbols)
 
         class OutNode:
             def __init__(self, keyword: str, next_node: Optional[OutNode]) -> None:
