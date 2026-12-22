@@ -405,25 +405,24 @@ class MNTM(ntm.NTM):
                             # Remove the old head
                             new_tape = new_tape[:i] + "" + new_tape[i + 1 :]
 
-                            # Move the head according to direction
+                            # Move the head according to direction, adding a
+                            # blank if it moves past either end of its tape
                             if direction == "R":
+                                if new_tape[i] == tape_separator_symbol:
+                                    new_tape = (
+                                        new_tape[:i] + self.blank_symbol + new_tape[i:]
+                                    )
                                 i += 1
                             elif direction == "L":
                                 i -= 1
+                                if i == 0 or new_tape[i - 1] == tape_separator_symbol:
+                                    new_tape = (
+                                        new_tape[:i] + self.blank_symbol + new_tape[i:]
+                                    )
+                                    i += 1
                             # else direction == 'N', i stays the same
 
-                            # Handle edge cases with tape separator
-                            if i > 0 and new_tape[i - 1] == tape_separator_symbol:
-                                i -= 1
-                                new_tape = (
-                                    new_tape[:i]
-                                    + self.blank_symbol
-                                    + head_symbol
-                                    + new_tape[i:]
-                                )
-                                i += 1
-                            else:
-                                new_tape = new_tape[:i] + head_symbol + new_tape[i:]
+                            new_tape = new_tape[:i] + head_symbol + new_tape[i:]
 
                         elif new_tape[i] == tape_separator_symbol:
                             executing_changes = False

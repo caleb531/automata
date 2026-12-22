@@ -7,6 +7,7 @@ from typing import Set, cast
 
 import automata.base.exceptions as exceptions
 import automata.tm.exceptions as tm_exceptions
+from automata.tm.mntm import MNTM
 from tests.test_mntm.base import MNTMTestCase
 
 
@@ -85,6 +86,54 @@ class TestMNTMRuntime(MNTMTestCase):
             final_ntm_tape = "".join(final_ntm_config.tape.tape)
 
             self.assertEqual(final_mntm_tape, final_ntm_tape)
+
+    def test_read_input_as_ntm_left_edge(self) -> None:
+        """Should add a blank when a head moves past the left end of its tape."""
+        # Copies the input to the second tape, rewinds the first tape to the blank
+        # before the input, and then compares the two tapes in opposite directions
+        palindromes = MNTM(
+            states={"copy", "rewind", "compare", "accept"},
+            input_symbols={"0", "1"},
+            tape_symbols={"0", "1", "#"},
+            n_tapes=2,
+            transitions={
+                "copy": {
+                    ("0", "#"): [("copy", (("0", "R"), ("0", "R")))],
+                    ("1", "#"): [("copy", (("1", "R"), ("1", "R")))],
+                    ("#", "#"): [("rewind", (("#", "L"), ("#", "N")))],
+                },
+                "rewind": {
+                    ("0", "#"): [("rewind", (("0", "L"), ("#", "N")))],
+                    ("1", "#"): [("rewind", (("1", "L"), ("#", "N")))],
+                    ("#", "#"): [("compare", (("#", "R"), ("#", "L")))],
+                },
+                "compare": {
+                    ("0", "0"): [("compare", (("0", "R"), ("0", "L")))],
+                    ("1", "1"): [("compare", (("1", "R"), ("1", "L")))],
+                    ("#", "#"): [("accept", (("#", "N"), ("#", "N")))],
+                },
+            },
+            initial_state="copy",
+            blank_symbol="#",
+            final_states={"accept"},
+        )
+
+        for input_str, final_tape in [
+            ("", "##^_#^#_"),
+            ("0", "#0#^_#^0#_"),
+            ("0110", "#0110#^_#^0110#_"),
+        ]:
+            with self.subTest(input_str=input_str):
+                self.assertTrue(palindromes.accepts_input(input_str))
+                last_config = set(
+                    list(palindromes.read_input_as_ntm(input_str))[-1]
+                ).pop()
+                self.assertEqual(last_config.state, "accept")
+                self.assertEqual("".join(last_config.tape.tape), final_tape)
+
+        self.assertFalse(palindromes.accepts_input("01"))
+        with self.assertRaises(exceptions.RejectionException):
+            list(palindromes.read_input_as_ntm("01"))
 
     def test_read_input_accepted(self) -> None:
         """Should return correct state if acceptable TM input is given."""
