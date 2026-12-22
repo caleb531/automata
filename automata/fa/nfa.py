@@ -338,9 +338,26 @@ class NFA(fa.FA):
         if input_symbols is None:
             # If no input_symbols provided, collect all non-reserved chars from regex
             input_symbols_set = set()
-            for char in regex:
+            i = 0
+            while i < len(regex):
+                char = regex[i]
+                if char == "\\":
+                    i += 2
+                    continue
+                if char == "[":
+                    i += 1
+                    while i < len(regex) and regex[i] != "]":
+                        i += 2 if regex[i] == "\\" else 1
+                    i += 1
+                    continue
+                if char == "{":
+                    match = re.match(r"\{\d*(?:,\d*)?\}", regex[i:])
+                    if match and any(c.isdigit() for c in match.group()):
+                        i += len(match.group())
+                        continue
                 if char not in RESERVED_CHARACTERS:
                     input_symbols_set.add(char)
+                i += 1
 
             # Include all character class symbols and escape sequences
             input_symbols_set.update(class_symbols)
