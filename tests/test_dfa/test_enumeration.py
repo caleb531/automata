@@ -178,6 +178,20 @@ class TestDFAEnumeration(DFATestCase):
         self.assertEqual(empty_word_dfa.predecessor("1001", max_length=3), "")
 
     @parameterized.expand((True, False))
+    def test_successors_empty_alphabet(self, reverse: bool) -> None:
+        """Over an empty alphabet, only the empty word can be accepted."""
+        dfa = DFA.universal_language(set())
+        self.assertEqual(list(dfa.successors(None, reverse=reverse)), [""])
+        self.assertEqual(list(dfa.successors("", reverse=reverse)), [])
+        self.assertEqual(
+            list(dfa.successors("", strict=False, reverse=reverse, max_length=0)),
+            [""],
+        )
+        self.assertEqual(list(dfa.successors(None, reverse=reverse, min_length=1)), [])
+        empty = DFA.empty_language(set())
+        self.assertEqual(list(empty.successors(None, reverse=reverse)), [])
+
+    @parameterized.expand((True, False))
     def test_successor(self, as_partial: bool) -> None:
         binary = {"0", "1"}
         language = {

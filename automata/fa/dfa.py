@@ -1482,6 +1482,21 @@ class DFA(fa.FA):
             lexicographical order.
 
         """
+        # With no symbols to traverse, the only possible word is the empty word.
+        if not self.input_symbols:
+            if (
+                self.initial_state in self.final_states
+                and min_length <= 0
+                and (max_length is None or max_length >= 0)
+                and (
+                    input_str is None
+                    or (input_str == "" and not strict)
+                    or (reverse and input_str != "")
+                )
+            ):
+                yield ""
+            return
+
         # A predecessor for a finite string may be infinite but a successor for
         # a finite string is always finite
         if reverse and not self.isfinite():
