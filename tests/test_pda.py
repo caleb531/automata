@@ -6,6 +6,7 @@ import unittest
 from automata.pda.dpda import DPDA
 from automata.pda.npda import NPDA
 from automata.pda.pda import PDA
+from tests.optional import VISUAL_OK, VISUAL_SKIP_REASON
 
 
 class TestPDA(unittest.TestCase):
@@ -76,6 +77,29 @@ class TestPDA(unittest.TestCase):
             final_states={"q2"},
             acceptance_mode="final_state",
         )
+
+
+@unittest.skipIf(not VISUAL_OK, VISUAL_SKIP_REASON)
+class TestPDAStackDiagram(unittest.TestCase):
+    def test_initial_stack_without_transitions(self) -> None:
+        """An immediately accepted word has one stack snapshot and no moves."""
+        for cls, move in ((DPDA, ("q1", ("Z",))), (NPDA, {("q1", ("Z",))})):
+            with self.subTest(machine=cls.__name__):
+                machine = cls(
+                    states={"q0", "q1"},
+                    input_symbols={"a"},
+                    stack_symbols={"Z"},
+                    transitions={"q0": {"": {"Z": move}}},
+                    initial_state="q0",
+                    initial_stack_symbol="Z",
+                    final_states={"q0"},
+                    acceptance_mode="final_state",
+                )
+                graph = machine.show_diagram("", with_machine=False)
+                self.assertEqual(
+                    [node.attr["label"] for node in graph.nodes()], [" | Z"]
+                )
+                self.assertEqual(len(graph.edges()), 0)
 
 
 class TestPDAAbstract(unittest.TestCase):
