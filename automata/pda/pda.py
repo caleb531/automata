@@ -428,7 +428,16 @@ class PDA(Automaton, metaclass=abc.ABCMeta):
             If this PDA has an invalid acceptance mode.
         """
         for start_state, paths in self.transitions.items():
+            if start_state not in self.states:
+                raise exceptions.InvalidStateError(
+                    f"transition start state {start_state} is not valid"
+                )
             self._validate_transition_invalid_symbols(start_state, paths)
+        for _, end_state, _ in self.iter_transitions():
+            if end_state not in self.states:
+                raise exceptions.InvalidStateError(
+                    f"transition end state {end_state} is not valid"
+                )
         self._validate_initial_state()
         self._validate_initial_stack_symbol()
         self._validate_final_states()
