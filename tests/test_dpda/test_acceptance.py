@@ -10,6 +10,21 @@ from tests.test_dpda.base import DPDATestCase
 class TestDPDAAcceptance(DPDATestCase):
     """Ensure DPDAs process input according to their acceptance mode."""
 
+    def test_accept_before_initial_lambda_transition(self) -> None:
+        """An accepting initial state can accept without taking a lambda step."""
+        dpda = DPDA(
+            states={"q0", "q1"},
+            input_symbols={"a"},
+            stack_symbols={"Z"},
+            transitions={"q0": {"": {"Z": ("q1", ("Z",))}}},
+            initial_state="q0",
+            initial_stack_symbol="Z",
+            final_states={"q0"},
+            acceptance_mode="final_state",
+        )
+        self.assertEqual(dpda.read_input("").state, "q0")
+        self.assertFalse(dpda.accepts_input("a"))
+
     def test_read_input_valid_accept_by_final_state(self) -> None:
         """Should return correct config if DPDA accepts by final state."""
         config = self.dpda.read_input("aabb")
