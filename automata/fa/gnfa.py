@@ -23,11 +23,26 @@ import automata.fa.dfa as dfa
 import automata.fa.fa as fa
 import automata.fa.nfa as nfa
 import automata.regex.regex as re
+from automata.regex.parser import RESERVED_CHARACTERS
 
 GNFAStateT = fa.AutomatonStateT
 
 GNFAPathT = Mapping[GNFAStateT, Optional[str]]
 GNFATransitionsT = Mapping[GNFAStateT, GNFAPathT]
+
+
+def _escape_symbol(symbol: str) -> str:
+    """Quote literal input symbols before combining them into regex labels."""
+    if symbol in RESERVED_CHARACTERS or symbol == "\\":
+        return "\\" + symbol
+    return symbol
+
+
+def _label_tokens(regex: str) -> Generator[str, None, None]:
+    """Keep escaped literals together so they cannot act as operators."""
+    chars = iter(regex)
+    for char in chars:
+        yield char + next(chars, "") if char == "\\" else char
 
 
 class GNFA(fa.FA):
@@ -134,6 +149,7 @@ class GNFA(fa.FA):
             gnfa_transitions: Dict[GNFAStateT, Optional[str]] = dict()
             if state in target_dfa.transitions:
                 for input_symbol, to_state in target_dfa.transitions[state].items():
+                    input_symbol = _escape_symbol(input_symbol)
                     if to_state in gnfa_transitions.keys():
                         gnfa_transitions[to_state] = (
                             f"{gnfa_transitions[to_state]}|{input_symbol}"
@@ -188,6 +204,7 @@ class GNFA(fa.FA):
             gnfa_transitions: Dict[GNFAStateT, str] = dict()
             if state in target_nfa.transitions:
                 for input_symbol, to_states in target_nfa.transitions[state].items():
+                    input_symbol = _escape_symbol(input_symbol)
                     for to_state in to_states:
                         if to_state in gnfa_transitions.keys():
                             if gnfa_transitions[to_state] == "" and input_symbol != "":
@@ -242,10 +259,11 @@ class GNFA(fa.FA):
     ) -> None:
         """Raise an error if transition symbols are invalid."""
         check = self.input_symbols | {"*", "|", "(", ")", "?"}
+        check = check | {_escape_symbol(symbol) for symbol in self.input_symbols}
 
         for regex in paths.values():
             if regex is not None and (
-                set(regex) - check and regex != "" or not re._validate(regex)
+                set(_label_tokens(regex)) - check or not re._validate(regex)
             ):
                 raise exceptions.InvalidRegexError(
                     "state {} has invalid transition expression {}".format(
@@ -320,7 +338,7 @@ class GNFA(fa.FA):
     @staticmethod
     def _isbracket_req(regex: str) -> bool:
         bracket_open = 0
-        for symbol in regex:
+        for symbol in _label_tokens(regex):
             if symbol == "(":
                 bracket_open += 1
             elif symbol == ")":

@@ -14,6 +14,25 @@ from tests.test_gnfa.base import GNFATestCase
 class TestGNFARegex(GNFATestCase):
     """Verify regex conversions for GNFA instances."""
 
+    def test_literal_metacharacters(self) -> None:
+        """Conversion must preserve literal symbols that are regex operators."""
+        for symbol in ".*+?|()[]{}&^\\":
+            with self.subTest(symbol=symbol):
+                alphabet = {"a", symbol}
+                dfa = DFA.from_finite_language(alphabet, {symbol}, as_partial=True)
+                for gnfa in (GNFA.from_dfa(dfa), GNFA.from_nfa(NFA.from_dfa(dfa))):
+                    result = NFA.from_regex(gnfa.to_regex(), input_symbols=alphabet)
+                    self.assertEqual(DFA.from_nfa(result), dfa)
+
+    def test_literal_parenthesis_before_union(self) -> None:
+        """An escaped parenthesis must not hide a top-level union."""
+        alphabet = {"(", "a", "b"}
+        dfa = DFA.from_finite_language(alphabet, {"(b", "ab"}, as_partial=True)
+        regex = GNFA.from_dfa(dfa).to_regex()
+        self.assertEqual(
+            DFA.from_nfa(NFA.from_regex(regex, input_symbols=alphabet)), dfa
+        )
+
     def test_to_regex(self) -> None:
         """We generate GNFA from DFA then convert it to regex
         then generate NFA from regex (already tested method)
