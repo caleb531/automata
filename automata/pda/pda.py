@@ -222,7 +222,14 @@ class PDA(Automaton, metaclass=abc.ABCMeta):
         Constructs stack for all the transitions in the `input_path` and
         adds the constructed stacks into `graph`. Returns the same `graph`
         """
-        from_node = input_path[0][0]
+        # An empty word can be accepted before the first transition.
+        from_node = (
+            input_path[0][0]
+            if input_path
+            else PDAConfiguration(
+                self.initial_state, "", PDAStack([self.initial_stack_symbol])
+            )
+        )
         label = " | ".join(reversed(from_node.stack))
         graph.add_node(
             from_node,
